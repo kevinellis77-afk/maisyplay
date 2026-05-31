@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#7c3aed" />
+<title>Millie Line Learner</title>
+<style>
+:root {
+  --bg: #fbf7ff;
+  --bg2: #fffdf7;
+  --card: rgba(255,255,255,0.92);
+  --ink: #22172f;
+  --muted: #75677e;
+  --line: rgba(70, 42, 95, 0.14);
+  --purple: #7c3aed;
+  --purple-dark: #5b21b6;
+  --pink: #ec4899;
+  --gold: #f59e0b;
+  --green: #16a34a;
+  --blue: #2563eb;
+  --red: #dc2626;
+  --shadow: 0 18px 50px rgba(69, 37, 93, 0.14);
+  --radius: 24px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Arial, sans-serif; color: var(--ink); background: radial-gradient(circle at top left, #fde7ff 0, transparent 28%), radial-gradient(circle at top right, #fff2c7 0, transparent 30%), linear-gradient(180deg, var(--bg), var(--bg2)); }
+body { padding: max(14px, env(safe-area-inset-top)) 14px max(22px, env(safe-area-inset-bottom)); }
+.app { max-width: 860px; margin: 0 auto; }
+.header { padding: 12px 2px 14px; }
+.kicker { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--purple); }
+h1 { margin: 6px 0 6px; font-size: clamp(30px, 8vw, 54px); line-height: .95; letter-spacing: -.05em; }
+.sub { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); backdrop-filter: blur(14px); }
+.controls { padding: 14px; display: grid; gap: 12px; position: sticky; top: 0; z-index: 10; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+select, button { font: inherit; }
+select { width: 100%; appearance: none; border: 1px solid var(--line); background: #fff; border-radius: 16px; padding: 13px 42px 13px 14px; color: var(--ink); font-weight: 750; background-image: linear-gradient(45deg, transparent 50%, var(--purple) 50%), linear-gradient(135deg, var(--purple) 50%, transparent 50%); background-position: calc(100% - 22px) 19px, calc(100% - 15px) 19px; background-size: 7px 7px, 7px 7px; background-repeat: no-repeat; }
+.segment { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.segbtn, .pillbtn, .primary, .ghost { border: 0; border-radius: 999px; padding: 12px 13px; font-weight: 850; cursor: pointer; min-height: 44px; }
+.segbtn { background: rgba(124, 58, 237, .09); color: var(--purple-dark); }
+.segbtn.active { background: var(--purple); color: #fff; box-shadow: 0 8px 22px rgba(124,58,237,.24); }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; background: rgba(255,255,255,.74); border: 1px solid var(--line); border-radius: 18px; font-weight: 800; }
+.switch { position: relative; width: 56px; height: 32px; flex: 0 0 56px; }
+.switch input { display: none; }
+.slider { position: absolute; inset: 0; background: rgba(34,23,47,.18); border-radius: 999px; transition: .2s ease; }
+.slider:after { content: ""; position: absolute; width: 26px; height: 26px; left: 3px; top: 3px; background: white; border-radius: 50%; box-shadow: 0 4px 12px rgba(0,0,0,.18); transition: .2s ease; }
+.switch input:checked + .slider { background: var(--purple); }
+.switch input:checked + .slider:after { transform: translateX(24px); }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 2px; }
+.stat { background: rgba(255,255,255,.62); border: 1px solid var(--line); border-radius: 16px; padding: 10px; text-align: center; }
+.stat b { display:block; font-size: 20px; }
+.stat span { display:block; color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.card { margin-top: 14px; padding: 18px; }
+.meta { display:flex; justify-content:space-between; align-items:center; gap: 10px; margin-bottom: 14px; }
+.badge { display:inline-flex; align-items:center; gap:7px; padding: 7px 10px; border-radius:999px; background: rgba(124,58,237,.1); color: var(--purple-dark); font-size: 12px; font-weight: 900; }
+.count { color: var(--muted); font-size: 13px; font-weight: 800; }
+.block { border-radius: 20px; border: 1px solid var(--line); background: rgba(255,255,255,.74); padding: 16px; margin: 12px 0; }
+.label { font-size: 11px; font-weight: 950; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.cuewho { font-size: 15px; font-weight: 950; margin-bottom: 7px; color: var(--purple-dark); }
+.text { font-size: clamp(19px, 5vw, 28px); line-height: 1.28; font-weight: 750; }
+.cue .text { color: #33213f; font-size: clamp(17px, 4.4vw, 24px); }
+.line.hidden .text { filter: blur(9px); user-select: none; color: transparent; text-shadow: 0 0 14px rgba(34,23,47,.55); }
+.note { margin-top: 10px; padding: 12px 13px; border-radius: 16px; background: rgba(245,158,11,.1); color: #7c4a03; font-size: 14px; line-height: 1.45; }
+.actions { display:grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+.primary { background: var(--purple); color:#fff; }
+.ghost { background: rgba(34,23,47,.07); color: var(--ink); }
+.progress { display:grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.progress button { border:1px solid var(--line); background:#fff; border-radius:16px; padding:12px 8px; font-size: 13px; font-weight: 900; min-height: 48px; }
+.progress button.active.learning { background:#fff7ed; border-color:#fed7aa; color:#c2410c; }
+.progress button.active.nearly { background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8; }
+.progress button.active.confident { background:#f0fdf4; border-color:#bbf7d0; color:#15803d; }
+.nav { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.empty { padding: 28px 18px; text-align:center; color: var(--muted); }
+.list { margin-top: 14px; display:grid; gap: 10px; }
+.listitem { display:grid; grid-template-columns: 1fr auto; gap: 10px; align-items:center; padding: 14px; border-radius: 18px; background: rgba(255,255,255,.76); border: 1px solid var(--line); }
+.listitem b { display:block; font-size: 14px; margin-bottom: 4px; }
+.listitem span { color: var(--muted); font-size: 13px; line-height:1.35; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: #d1c6da; }
+.dot.learning { background: var(--gold); } .dot.nearly { background: var(--blue); } .dot.confident { background: var(--green); }
+.footer { color: var(--muted); text-align:center; font-size:12px; padding: 18px 4px 4px; }
+@media (min-width: 720px) { .controls { grid-template-columns: 1.1fr .9fr; align-items:center; } .toggles { grid-column: 1 / -1; display:grid; grid-template-columns: 1fr 1fr; gap: 10px; } .actions, .nav { grid-template-columns: repeat(4,1fr); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="kicker">Grimm · Once Upon a Musical</div>
+    <h1>Millie Line Learner</h1>
+    <p class="sub">Practise the cue, hide Millie’s line, test from memory, and mark confidence. Progress saves locally on this device.</p>
+  </header>
+
+  <section class="panel controls">
+    <select id="sceneSelect" aria-label="Choose scene"></select>
+    <div class="segment" role="tablist" aria-label="Practice mode">
+      <button class="segbtn active" data-mode="practice">Practice</button>
+      <button class="segbtn" data-mode="test">Test</button>
+      <button class="segbtn" data-mode="list">Lines</button>
+    </div>
+    <div class="toggles">
+      <label class="toggle">Hide Millie line <span class="switch"><input id="hideToggle" type="checkbox" checked><span class="slider"></span></span></label>
+      <label class="toggle">Auto-read cue <span class="switch"><input id="autoReadToggle" type="checkbox"><span class="slider"></span></span></label>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <main id="main"></main>
+  <div class="footer">Tip: add this page to the iPhone Home Screen after hosting it on GitHub Pages.</div>
+</div>
+
+<script>
+const SCRIPT_LINES = [
+  {
+    "id": "a1s5l1",
+    "act": 1,
+    "scene": 5,
+    "sceneLabel": "Act 1 Scene 5",
+    "cueCharacter": "N/A",
+    "cueLine": "No spoken cue — use the note below.",
+    "millieLine": "If it weren't for that funny little man weaving straw into gold for me, your father, the king of this realm, would never have fallen in love with me! And now we have you - the most beautiful baby in all the land.",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a1s5l2",
+    "act": 1,
+    "scene": 5,
+    "sceneLabel": "Act 1 Scene 5",
+    "cueCharacter": "Bird 2",
+    "cueLine": "Good day to you, your majesty",
+    "millieLine": "My, oh my, you are polite bird! No need for that kind of formality. Please just call me \"Your Royal Highness, Queen Millie of the Realm\"",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a1s5l3",
+    "act": 1,
+    "scene": 5,
+    "sceneLabel": "Act 1 Scene 5",
+    "cueCharacter": "Bird 2",
+    "cueLine": ".. We were wondering if you knew the location of the writers?",
+    "millieLine": "Jacob and Will-helm?",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a1s5l4",
+    "act": 1,
+    "scene": 5,
+    "sceneLabel": "Act 1 Scene 5",
+    "cueCharacter": "Bird 3",
+    "cueLine": "I think its pronounced VILhelm",
+    "millieLine": "Why, the Grimm brothers live here, in the enchanted forest.",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a1s5l5",
+    "act": 1,
+    "scene": 5,
+    "sceneLabel": "Act 1 Scene 5",
+    "cueCharacter": "Bird 1.",
+    "cueLine": "Perhaps you could point us in the right dir-….? (interupted by Rumpelstiltskin)",
+    "millieLine": "Oh no, its you!",
+    "notes": "She looks afraid, trying to protect her baby in her arms and scurrying behing the birds for protection.",
+    "type": "line"
+  },
+  {
+    "id": "a1s5l6",
+    "act": 1,
+    "scene": 5,
+    "sceneLabel": "Act 1 Scene 5",
+    "cueCharacter": "Rumpel",
+    "cueLine": "I'm just a guy who is owed a reward",
+    "millieLine": "NO! No, please",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a1s5l7",
+    "act": 1,
+    "scene": 5,
+    "sceneLabel": "Act 1 Scene 5",
+    "cueCharacter": "Rumpel",
+    "cueLine": "If you recall, you promised me something in return. I don't work for free..",
+    "millieLine": "There must be something else I can offer you! My wedding ring? My new Carraige? My husbands crown? My husband? Her Husband?",
+    "notes": "points to audience member.",
+    "type": "line"
+  },
+  {
+    "id": "a1s5l8",
+    "act": 1,
+    "scene": 5,
+    "sceneLabel": "Act 1 Scene 5",
+    "cueCharacter": "Bird 3",
+    "cueLine": "Did you smell that nappy?",
+    "millieLine": "",
+    "notes": "Millie falls to the ground in despair and sobs. The birds comfort her.",
+    "type": "stage"
+  },
+  {
+    "id": "a1s5l9",
+    "act": 1,
+    "scene": 5,
+    "sceneLabel": "Act 1 Scene 5",
+    "cueCharacter": "Bird 1.",
+    "cueLine": "Maybe you need to plead your case to the writers?",
+    "millieLine": "You're right. Its about time we all stood up to them and did something. Now which way is it?",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a1s5l10",
+    "act": 1,
+    "scene": 5,
+    "sceneLabel": "Act 1 Scene 5",
+    "cueCharacter": "Ernie",
+    "cueLine": "More Cheese breaks",
+    "millieLine": "Yoo-hoo! You There!",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a1s5l11",
+    "act": 1,
+    "scene": 5,
+    "sceneLabel": "Act 1 Scene 5",
+    "cueCharacter": "Ernie",
+    "cueLine": "Bernie?",
+    "millieLine": "Both of you. Do you happen to know where the writers live?",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a1s5l12",
+    "act": 1,
+    "scene": 5,
+    "sceneLabel": "Act 1 Scene 5",
+    "cueCharacter": "Bird 2",
+    "cueLine": "If we don’t hurry, the witch will be picking the bones out of her teeth!",
+    "millieLine": "We've got to find those Grimm Brothers! They've written an ending where my baby is taken from me!",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a1s5l13",
+    "act": 1,
+    "scene": 5,
+    "sceneLabel": "Act 1 Scene 5",
+    "cueCharacter": "Bernie",
+    "cueLine": "A friend of ours didn’t get to go to a party",
+    "millieLine": "",
+    "notes": "The birds and Millie roll their eyes and lean away.",
+    "type": "stage"
+  },
+  {
+    "id": "a1s5l14",
+    "act": 1,
+    "scene": 5,
+    "sceneLabel": "Act 1 Scene 5",
+    "cueCharacter": "Bird 1",
+    "cueLine": "It feels good to fight for a cause!",
+    "millieLine": "Its about time we raised our voices!",
+    "notes": "Music begins",
+    "type": "line"
+  },
+  {
+    "id": "a2s1l15",
+    "act": 2,
+    "scene": 1,
+    "sceneLabel": "Act 2 Scene 1",
+    "cueCharacter": "Red",
+    "cueLine": "Good day, my, you're a motley crew of fairy tale characters!",
+    "millieLine": "And you're awfully young to be out here on your own! I'd never let my own daught-",
+    "notes": "her voice breaks mid-word and she sobs as she remembers the fate of her daughter, turning away crying",
+    "type": "line"
+  },
+  {
+    "id": "a2s1l16",
+    "act": 2,
+    "scene": 1,
+    "sceneLabel": "Act 2 Scene 1",
+    "cueCharacter": "Red",
+    "cueLine": "Why don't you walk with me",
+    "millieLine": "Aren't there wolves around here?",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a2s1l17",
+    "act": 2,
+    "scene": 1,
+    "sceneLabel": "Act 2 Scene 1",
+    "cueCharacter": "No spoken cue",
+    "cueLine": "No spoken cue — use the note below.",
+    "millieLine": "Are we nearly there yet?",
+    "notes": "Song Ends before she speaks",
+    "type": "line"
+  },
+  {
+    "id": "a2s1l18",
+    "act": 2,
+    "scene": 1,
+    "sceneLabel": "Act 2 Scene 1",
+    "cueCharacter": "Bird 3",
+    "cueLine": "Be Chill Guys",
+    "millieLine": "We are the OPPOSITE of fans! You've written a story where my baby is taken from me forever!",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a2s1l19",
+    "act": 2,
+    "scene": 1,
+    "sceneLabel": "Act 2 Scene 1",
+    "cueCharacter": "Jacob",
+    "cueLine": "Without challenges, there is no growth",
+    "millieLine": "There's a difference between challenges that help us grow and cruelty that destroys us!",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a2s1l20",
+    "act": 2,
+    "scene": 1,
+    "sceneLabel": "Act 2 Scene 1",
+    "cueCharacter": "Bird 1",
+    "cueLine": "Lets get back to the gingerbread house quickly!",
+    "millieLine": "But what about my baby?",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a2s3l21",
+    "act": 2,
+    "scene": 3,
+    "sceneLabel": "Act 2 Scene 3",
+    "cueCharacter": "No spoken cue",
+    "cueLine": "No spoken cue — use the note below.",
+    "millieLine": "Look, there he is!",
+    "notes": "Frank and Millie enter before she speaks",
+    "type": "line"
+  },
+  {
+    "id": "a2s3l22",
+    "act": 2,
+    "scene": 3,
+    "sceneLabel": "Act 2 Scene 3",
+    "cueCharacter": "Frank",
+    "cueLine": "Hes about to sing something Really important. You have to listen carefully!",
+    "millieLine": "Sing? Who sings at a time like this? Where's my daughter?",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a2s3l23",
+    "act": 2,
+    "scene": 3,
+    "sceneLabel": "Act 2 Scene 3",
+    "cueCharacter": "Rumpel",
+    "cueLine": "Well hey there millie. Its been a while",
+    "millieLine": "What do you want from me?",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a2s3l24",
+    "act": 2,
+    "scene": 3,
+    "sceneLabel": "Act 2 Scene 3",
+    "cueCharacter": "Rumpel",
+    "cueLine": "Only something small. Very very small. Small and helpless….",
+    "millieLine": "No!  No you can't! She's my baby!",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a2s3l25",
+    "act": 2,
+    "scene": 3,
+    "sceneLabel": "Act 2 Scene 3",
+    "cueCharacter": "Rumpel",
+    "cueLine": "If you can guess my name correctly, I'll let you keep your baby. Hows that?",
+    "millieLine": "Okay. I can do that that. (to self) I just heard the silly little man singing it to himself. Frank told me to listen carefully… Oh but what was his name? It began with an R, I am sure of it. (to Rumpel) Roberto?",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a2s3l26",
+    "act": 2,
+    "scene": 3,
+    "sceneLabel": "Act 2 Scene 3",
+    "cueCharacter": "Rumpel",
+    "cueLine": "Nope",
+    "millieLine": "hmmmm. It was longer than that. Rumpelruckus!",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a2s3l27",
+    "act": 2,
+    "scene": 3,
+    "sceneLabel": "Act 2 Scene 3",
+    "cueCharacter": "Rumpel",
+    "cueLine": "I should mention that you only get three guesses",
+    "millieLine": "But I've already used two!",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a2s3l28",
+    "act": 2,
+    "scene": 3,
+    "sceneLabel": "Act 2 Scene 3",
+    "cueCharacter": "Rumpel",
+    "cueLine": "Yes, arent you careless?",
+    "millieLine": "Why three?",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a2s3l29",
+    "act": 2,
+    "scene": 3,
+    "sceneLabel": "Act 2 Scene 3",
+    "cueCharacter": "Rumpel",
+    "cueLine": "One more guess - what is my name",
+    "millieLine": "(to self) Think millie Think! Something long and weird sounding, something that starts with R. Rockefeller? Rumpelsticks? Rumpedity-Skin?",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a2s3l30",
+    "act": 2,
+    "scene": 3,
+    "sceneLabel": "Act 2 Scene 3",
+    "cueCharacter": "Frank",
+    "cueLine": "Rumpelstiltskin",
+    "millieLine": "Bless you!",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a2s3l31",
+    "act": 2,
+    "scene": 3,
+    "sceneLabel": "Act 2 Scene 3",
+    "cueCharacter": "Frank",
+    "cueLine": "I didn't sneeze. He's called Rumpelstiltskin!",
+    "millieLine": "I beg your pardon",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a2s3l32",
+    "act": 2,
+    "scene": 3,
+    "sceneLabel": "Act 2 Scene 3",
+    "cueCharacter": "Chorus",
+    "cueLine": "RUMPELSTILTSKIN",
+    "millieLine": "Ah yes… RUMPELSTILTSKIN",
+    "notes": "",
+    "type": "line"
+  },
+  {
+    "id": "a2s3l33",
+    "act": 2,
+    "scene": 3,
+    "sceneLabel": "Act 2 Scene 3",
+    "cueCharacter": "Rumpel",
+    "cueLine": "Those Grimm Brothers! They've cheated me!",
+    "millieLine": "Oh thank you, Frank, thank you..",
+    "notes": "Rumpel storms off. She hugs her baby close to her and delivers the line.",
+    "type": "line"
+  },
+  {
+    "id": "a2s5l34",
+    "act": 2,
+    "scene": 5,
+    "sceneLabel": "Act 2 Scene 5",
+    "cueCharacter": "Hansel",
+    "cueLine": "You tried to eat us!",
+    "millieLine": "My Baby nearly got taken from me!",
+    "notes": "",
+    "type": "line"
+  }
+];
+const STORAGE_KEY = 'millie-line-learner-progress-v1';
+const SETTINGS_KEY = 'millie-line-learner-settings-v1';
+
+let progress = loadJson(STORAGE_KEY, {});
+let settings = loadJson(SETTINGS_KEY, { hide: true, autoRead: false, mode: 'practice', scene: 'all' });
+let filtered = [];
+let currentIndex = 0;
+let randomOrder = [];
+
+const sceneSelect = document.getElementById('sceneSelect');
+const main = document.getElementById('main');
+const statsEl = document.getElementById('stats');
+const hideToggle = document.getElementById('hideToggle');
+const autoReadToggle = document.getElementById('autoReadToggle');
+
+function loadJson(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
+function lineItems() { return SCRIPT_LINES.filter(x => x.type === 'line'); }
+function currentSet() {
+  const lines = lineItems();
+  return settings.scene === 'all' ? lines : lines.filter(x => sceneKey(x) === settings.scene);
+}
+function sceneKey(item) { return `act-${item.act}-scene-${item.scene}`; }
+function clampIndex() { filtered = currentSet(); if (currentIndex >= filtered.length) currentIndex = Math.max(0, filtered.length - 1); }
+function progressFor(id) { return progress[id] || 'notstarted'; }
+function statusLabel(s) { return s === 'learning' ? 'Learning' : s === 'nearly' ? 'Nearly there' : s === 'confident' ? 'Confident' : 'Not started'; }
+function escapeHtml(str='') { return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+function init() {
+  const scenes = [...new Map(lineItems().map(x => [sceneKey(x), x.sceneLabel])).entries()];
+  sceneSelect.innerHTML = `<option value="all">All Millie scenes</option>` + scenes.map(([key,label]) => `<option value="${key}">${label}</option>`).join('');
+  sceneSelect.value = settings.scene;
+  hideToggle.checked = settings.hide !== false;
+  autoReadToggle.checked = settings.autoRead === true;
+  document.querySelectorAll('.segbtn').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === settings.mode));
+  wireEvents();
+  render();
+}
+function wireEvents() {
+  sceneSelect.addEventListener('change', () => { settings.scene = sceneSelect.value; currentIndex = 0; randomOrder = []; save(); render(); });
+  hideToggle.addEventListener('change', () => { settings.hide = hideToggle.checked; save(); render(); });
+  autoReadToggle.addEventListener('change', () => { settings.autoRead = autoReadToggle.checked; save(); render(); });
+  document.querySelectorAll('.segbtn').forEach(btn => btn.addEventListener('click', () => { settings.mode = btn.dataset.mode; document.querySelectorAll('.segbtn').forEach(b => b.classList.toggle('active', b === btn)); currentIndex = 0; randomOrder = []; save(); render(); }));
+}
+function render() {
+  clampIndex();
+  renderStats();
+  if (!filtered.length) { main.innerHTML = `<section class="panel card empty">No lines found for this scene.</section>`; return; }
+  if (settings.mode === 'list') renderList(); else renderCard(settings.mode === 'test');
+}
+function renderStats() {
+  const all = currentSet();
+  const counts = { total: all.length, learning: 0, nearly: 0, confident: 0 };
+  all.forEach(x => { const s = progressFor(x.id); if (counts[s] !== undefined) counts[s]++; });
+  statsEl.innerHTML = `
+    <div class="stat"><b>${counts.total}</b><span>Lines</span></div>
+    <div class="stat"><b>${counts.learning}</b><span>Learning</span></div>
+    <div class="stat"><b>${counts.nearly}</b><span>Nearly</span></div>
+    <div class="stat"><b>${counts.confident}</b><span>Confident</span></div>`;
+}
+function currentItem() {
+  if (settings.mode === 'test') {
+    if (!randomOrder.length || randomOrder.some(i => i >= filtered.length)) randomOrder = shuffle([...filtered.keys()]);
+    return filtered[randomOrder[currentIndex] ?? 0];
+  }
+  return filtered[currentIndex];
+}
+function renderCard(isTest=false) {
+  const item = currentItem();
+  const status = progressFor(item.id);
+  const showHidden = settings.hide && isTest;
+  const hideClass = settings.hide ? 'hidden' : '';
+  main.innerHTML = `
+  <section class="panel card">
+    <div class="meta">
+      <div class="badge">${escapeHtml(item.sceneLabel)} · ${isTest ? 'Random test' : 'Practice'}</div>
+      <div class="count">${currentIndex + 1} / ${filtered.length}</div>
+    </div>
+    <div class="block cue">
+      <div class="label">Cue</div>
+      <div class="cuewho">${escapeHtml(item.cueCharacter)}</div>
+      <div class="text">${escapeHtml(item.cueLine)}</div>
+      ${item.notes ? `<div class="note"><b>Note:</b> ${escapeHtml(item.notes)}</div>` : ''}
+    </div>
+    <div id="lineBlock" class="block line ${hideClass}">
+      <div class="label">Millie's line</div>
+      <div class="text">${escapeHtml(item.millieLine)}</div>
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="speakCue()">Read cue</button>
+      <button class="ghost" onclick="toggleReveal()">${settings.hide ? 'Reveal / Hide' : 'Hide toggle off'}</button>
+      <button class="ghost" onclick="previousLine()">Previous</button>
+      <button class="primary" onclick="nextLine()">Next</button>
+    </div>
+    <div class="progress">
+      <button class="learning ${status === 'learning' ? 'active' : ''}" onclick="setProgress('${item.id}','learning')">Learning</button>
+      <button class="nearly ${status === 'nearly' ? 'active' : ''}" onclick="setProgress('${item.id}','nearly')">Nearly there</button>
+      <button class="confident ${status === 'confident' ? 'active' : ''}" onclick="setProgress('${item.id}','confident')">Confident</button>
+    </div>
+  </section>`;
+  if (settings.autoRead) setTimeout(() => speakCue(), 250);
+}
+function renderList() {
+  main.innerHTML = `<section class="panel card"><div class="meta"><div class="badge">All selected lines</div><div class="count">${filtered.length} lines</div></div><div class="list">${filtered.map((item, idx) => { const s=progressFor(item.id); return `<button class="listitem" onclick="openLine(${idx})"><span><b>${escapeHtml(item.sceneLabel)} · Cue: ${escapeHtml(item.cueCharacter)}</b>${escapeHtml(item.millieLine.slice(0,120))}${item.millieLine.length>120?'…':''}</span><i class="dot ${s}" title="${statusLabel(s)}"></i></button>` }).join('')}</div></section>`;
+}
+function speakCue() {
+  const item = currentItem();
+  if (!('speechSynthesis' in window)) { alert('Speech is not supported in this browser.'); return; }
+  window.speechSynthesis.cancel();
+  const text = item.cueLine.includes('No spoken cue') ? (item.notes || item.millieLine) : `${item.cueCharacter} says: ${item.cueLine}`;
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92; u.pitch = 1.03; u.lang = 'en-GB';
+  window.speechSynthesis.speak(u);
+}
+function toggleReveal() { if (!settings.hide) return; document.getElementById('lineBlock')?.classList.toggle('hidden'); }
+function nextLine() { currentIndex = (currentIndex + 1) % filtered.length; render(); }
+function previousLine() { currentIndex = (currentIndex - 1 + filtered.length) % filtered.length; render(); }
+function openLine(idx) { currentIndex = idx; settings.mode = 'practice'; save(); document.querySelectorAll('.segbtn').forEach(b => b.classList.toggle('active', b.dataset.mode === 'practice')); render(); }
+function setProgress(id, status) { progress[id] = status; save(); render(); }
+function shuffle(a) { for (let i=a.length-1; i>0; i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+init();
+</script>
+</body>
+</html>
